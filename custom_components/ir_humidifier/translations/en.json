@@ -1,0 +1,19 @@
+{
+  "title": "IR Humidifier",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add IR Humidifier",
+        "description": "Register an IR-controlled humidifier linked via Broadlink RM3."
+      },
+      "confirm": {
+        "title": "Add IR Humidifier Device",
+        "description": "Do you want to add the IR humidifier (power, mist, timer, sleep) as a Home Assistant device?"
+      }
+    },
+    "abort": {
+      "already_configured": "Device is already configured."
+    }
+  }
+}

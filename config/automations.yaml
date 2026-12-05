@@ -1,0 +1,78 @@
+# 예시 자동화: 거실 온습도계 습도 기준 가습기 자동 제어
+# ※ sensor.living_room_humidity 는 실제 Home Assistant에 등록된 온습도계 습도 엔티티 ID로 변경하세요.
+#   (예: Aqara Matter 온습도계 -> sensor.aqara_temp_humidity_sensor_humidity)
+
+- id: 'living_room_humidifier_auto_control'
+  alias: '거실 습도 가습기 자동 제어 (40% 이하 ON / 50% 초과 OFF)'
+  description: '거실 온습도계 습도가 40% 이하이면 무선 가습기를 M으로 켜고, 50%를 초과하면 끕니다.'
+  triggers:
+    - trigger: state
+      entity_id: sensor.living_room_humidity
+    - trigger: state
+      entity_id: switch.geosil_museon_gaseubgi_seubdo_jadong_jeeo
+      to: 'on'
+    - trigger: homeassistant
+      event: start
+  conditions:
+    - condition: state
+      entity_id: switch.geosil_museon_gaseubgi_seubdo_jadong_jeeo
+      state: 'on'
+    - condition: template
+      value_template: "{{ states('sensor.living_room_humidity') not in ['unknown', 'unavailable', 'none'] }}"
+  actions:
+    - choose:
+        # 1) 습도 40% 이하 -> 전원 ON (기본 M) 또는 미스트 M으로 맞추기
+        - conditions:
+            - condition: numeric_state
+              entity_id: sensor.living_room_humidity
+              below: 40.01
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: state
+                      entity_id: sensor.geosil_museon_gaseubgi_jeonweon_sangtae
+                      state: 'OFF'
+                  sequence:
+                    - action: button.press
+                      target:
+                        entity_id: button.geosil_museon_gaseubgi_jeonweon
+                - conditions:
+                    - condition: state
+                      entity_id: sensor.geosil_museon_gaseubgi_jeonweon_sangtae
+                      state: 'ON'
+                    - condition: state
+                      entity_id: sensor.geosil_museon_gaseubgi_miseuteu_seoljeonggabs
+                      state: 'H'
+                  sequence:
+                    - action: button.press
+                      target:
+                        entity_id: button.geosil_museon_gaseubgi_miseuteu
+                - conditions:
+                    - condition: state
+                      entity_id: sensor.geosil_museon_gaseubgi_jeonweon_sangtae
+                      state: 'ON'
+                    - condition: state
+                      entity_id: sensor.geosil_museon_gaseubgi_miseuteu_seoljeonggabs
+                      state: 'L'
+                  sequence:
+                    - action: button.press
+                      target:
+                        entity_id: button.geosil_museon_gaseubgi_miseuteu
+                    - delay:
+                        seconds: 1
+                    - action: button.press
+                      target:
+                        entity_id: button.geosil_museon_gaseubgi_miseuteu
+        # 2) 습도 50% 초과 -> 전원 OFF
+        - conditions:
+            - condition: numeric_state
+              entity_id: sensor.living_room_humidity
+              above: 50
+            - condition: state
+              entity_id: sensor.geosil_museon_gaseubgi_jeonweon_sangtae
+              state: 'ON'
+          sequence:
+            - action: button.press
+              target:
+                entity_id: button.geosil_museon_gaseubgi_jeonweon
+  mode: single

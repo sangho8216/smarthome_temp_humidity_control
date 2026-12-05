@@ -1,0 +1,24 @@
+# Home Assistant secrets & runtime files
+secrets.yaml
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.*
+.storage/
+deps/
+tts/
+.cloud/
+.HA_VERSION
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

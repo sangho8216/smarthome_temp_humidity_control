@@ -1,0 +1,19 @@
+{
+  "title": "가습기 (IR 리모컨)",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "무선 가습기 추가",
+        "description": "Broadlink RM3 적외선(IR) 송신기와 연동된 무선 가습기를 기기로 등록합니다."
+      },
+      "confirm": {
+        "title": "무선 가습기 기기 추가",
+        "description": "무선 가습기(전원, 미스트, 타이머, 수면모드)를 Home Assistant 기기로 추가하시겠습니까?"
+      }
+    },
+    "abort": {
+      "already_configured": "이미 추가된 기기입니다."
+    }
+  }
+}
